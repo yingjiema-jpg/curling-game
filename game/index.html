@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Frostline Curling</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<body>
+<canvas id="landscape"></canvas>
+<main>
+<section id="left">
+<div class="logo">
+<svg viewBox="0 0 110 40" width="94" aria-hidden="true"><path fill="#61ffda" d="M0 38 36 3l11 12L63 0l42 38H87L62 14 38 38H21l18-17-3-4-21 21zm48 0 14-14 15 14z"/></svg>
+<h1>FROST<span>LINE</span></h1>
+<div class="subtitle">CURLING</div>
+</div>
+<div id="menu">
+<h3>Opponent difficulty</h3>
+<div class="group" id="levels"><button>Easy</button><button class="selected">Normal</button><button>Hard</button></div>
+<button id="play" class="primary">Play match <b>➜</b></button>
+<button class="help">How to play <kbd>H</kbd></button>
+</div>
+<div id="controls" hidden>
+<h3 id="turn"></h3><h2 id="status"></h2>
+<div id="hint"></div>
+<h3>Power <strong id="percent"></strong></h3>
+<div id="meter"><div></div></div>
+<div class="scale"><span>Guard</span><span>Draw</span><span>Hit</span></div>
+<h3>Curl direction</h3>
+<div class="group" id="spin"><button>↶ Left <kbd>A</kbd></button><button>Right ↷ <kbd>D</kbd></button></div>
+</div>
+</section>
+<canvas id="sheet" width="360" height="820"></canvas>
+<section id="right">
+<div class="toolbar"><button id="mute"></button><button class="help">Help <kbd>H</kbd></button></div>
+<div class="panel">
+<h3><i></i> House view <strong>2×</strong></h3>
+<canvas id="zoom"></canvas>
+<div id="count"></div>
+</div>
+<div class="panel">
+<h3 id="end"></h3>
+<div id="score"></div>
+<div class="legend"><span class="hammer"></span> &nbsp; Hammer · throws last</div>
+</div>
+</section>
+</main>
+<dialog><div id="content"></div><button id="continue" class="primary"></button><button id="restart">Restart match</button><button id="home">Title screen</button></dialog>
+<script type="module" src="src/main.js"></script>
+</body></html>

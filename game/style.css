@@ -1,0 +1,55 @@
+*{box-sizing:border-box}
+:root{--mint:#69ffdc;--dim:#a4c4d6;font: min(1.85vh,1.34vw) Arial,sans-serif;color:#f4fbff;background:#06182a}
+body{margin:0;overflow:hidden;user-select:none}
+#landscape{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+main{display:flex;align-items:center;justify-content:center;height:100vh;gap:clamp(2rem,6vw,7rem)}
+section{width:18.8rem}
+#sheet{height:51rem;width:22.39rem;border-radius:.7rem;outline:.28rem solid #427293;box-shadow:0 0 0 .55rem #102d45,0 2rem 5rem #001020;cursor:crosshair;touch-action:none}
+.logo svg{width:5rem;display:block}
+h1{font:bold italic 5.35rem/.81 Arial;letter-spacing:-.42rem;margin:.8rem 0 1rem -.18rem;-webkit-text-stroke:.13rem;filter:drop-shadow(0 .32rem #061932)}
+h1 span{display:block;color:var(--mint)}
+.subtitle{letter-spacing:.53em;font-weight:900;font-size:1.37rem;padding-left:.28rem}
+#menu{margin-top:4rem}
+h3,.legend,.scale,#count,#hint{font-size:.82rem;color:var(--dim);line-height:1.55}
+h3{font-size:.77rem;letter-spacing:.14em;text-transform:uppercase;margin:0 0 .8rem}
+strong{float:right;color:var(--mint)}
+button{cursor:pointer;font:700 .95rem Arial;color:inherit;background:#102d46;border:1px solid #ffffff23;border-radius:.65rem;padding:.95rem;width:100%;transition:.18s}
+button:hover{filter:brightness(1.25);border-color:var(--mint)}
+button:disabled{pointer-events:none}
+.group{display:flex;background:#051527aa;padding:.25rem;border-radius:.75rem;border:1px solid #88c3e044}
+.group button{padding:.78rem 0;background:none;border-color:transparent;color:var(--dim)}
+.group .selected{color:var(--mint);background:#18505a;border-color:#69ffdc88}
+.primary{margin:1.35rem 0 .8rem;background:var(--mint);color:#052335;font-size:1.22rem;padding:1.18rem;box-shadow:0 .28rem #229a91}
+b{float:right}
+kbd{font:700 .72rem Arial;border:1px solid #a8cee161;padding:.14rem .32rem;border-radius:.28rem;margin-left:.3rem}
+#right,.toolbar{display:flex;gap:1rem}
+#right{flex-direction:column}
+.toolbar{gap:.6rem}
+.toolbar button{font-size:.85rem;padding:.7rem}
+.panel,dialog{background:linear-gradient(135deg,#12324def,#081b30fa);border:1px solid #78b5dc4f;border-radius:1.2rem;padding:1.2rem;box-shadow:0 .8rem 2rem #00152f55}
+i{display:inline-block;width:.52rem;height:.52rem;background:var(--mint);border-radius:50%;box-shadow:0 0 .65rem #50ffdb;margin-right:.3rem}
+#zoom{display:block;width:15rem;height:15rem;margin:auto;border-radius:50%;outline:.26rem solid #436684}
+#count{text-align:center;margin-top:.9rem;color:white;font-weight:bold}
+.row{display:grid;grid-template-columns:5.9rem repeat(5,1fr);text-align:center;font-weight:bold;font-size:.94rem;align-items:center}
+.row span:first-child{text-align:left}
+.row span:last-child{color:var(--mint)}
+.row:first-child{color:var(--dim);font-size:.72rem;margin-bottom:.6rem}
+.rocks{display:flex;gap:.25rem;margin:.45rem 0 .75rem}
+.rocks em{background:var(--team);width:1rem;height:.64rem;border-radius:50%;box-shadow:0 .16rem #64788d,inset 0 .12rem #ffffff66}
+.rocks .used{opacity:.16}
+.legend{padding-top:.65rem;border-top:1px solid #ffffff20;font-size:.75rem}
+#controls{margin-top:3rem}
+h2{font-size:2rem;letter-spacing:-.05em;margin:0 0 .6rem}
+#hint{height:4.7rem;font-size:1rem}
+#meter{height:1rem;border-radius:.4rem;background:#031223;overflow:hidden;position:relative}
+#meter div{height:100%;background:linear-gradient(90deg,#15cdb3,#96ffe6)}
+#meter:after{content:'';position:absolute;left:76%;top:0;height:100%;width:2px;background:white}
+.scale{display:flex;justify-content:space-between;margin:.4rem 0 1.6rem}
+dialog{color:white;width:29rem;padding:2rem;font-size:1rem;line-height:1.5;background:#0b233b}
+dialog::backdrop{background:#001023b8;backdrop-filter:blur(5px)}
+dialog button{margin-top:.45rem}
+dialog h2{color:var(--mint)}
+.hammer{display:inline-block;width:.88rem;height:.41rem;background:currentColor;border-radius:.08rem;position:relative;transform:translateY(-.34rem) rotate(34deg)}
+.hammer:after{content:'';position:absolute;left:.35rem;top:.3rem;background:currentColor;width:.18rem;height:.68rem;border-radius:.06rem}
+.rocks em{position:relative}
+.rocks em:after{content:'';position:absolute;top:.23rem;left:.22rem;width:.56rem;height:.12rem;border-radius:1rem;background:#ffffffaf;box-shadow:0 .08rem #18233188;transform:rotate(-14deg)}

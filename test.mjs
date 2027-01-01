@@ -124,23 +124,24 @@ for(let level=0;level<3;level++){
   let hammer=1
   const ends=[],totals=[0,0]
   for(let end=0;end<4;end++){
-    const board=[]
+    const board=[],surface=newIce()
     for(let shot=0;shot<16;shot++){
       const team=shot%2?hammer:1-hammer
       const before=board.map(original=>({...original,original}))
-      const p=planDelivery(board,team,shot,level)
+      const p=planDelivery(board,team,shot,level,surface)
       assert.ok([p.angle,p.power,p.spin].every(Number.isFinite))
       const rock=deliver(team,p.angle,p.power,p.spin)
       board.push(rock)
       let frames=0
       do {
         assert.ok(++frames<1500)
-        const moving=advanceIce(board,rock,p.sweep&&!rock.hit&&rock.y>50&&rock.vy<0)
+        const moving=advanceIce(board,rock,p.sweep&&!rock.hit&&rock.y>50&&rock.vy<0,null,surface)
         assert.ok([...board,rock].every(s=>Number.isFinite(s.x+s.y+s.vx+s.vy+s.rotation)))
         if(!moving) break
       } while(true)
       assert.equal(energy(board),0)
       deliveries++
+      surface.commit()
       settleDelivery(board,rock,before,shot)
     }
     const points=scoreEnd(board)
@@ -156,3 +157,27 @@ for(let level=0;level<3;level++){
 }
 assert.equal(deliveries,192)
 console.log('T11 zero energy',deliveries)
+
+import {newIce,reduction} from './game/src/physics.js'
+const ice=newIce()
+const brush=deliver(0,0,.72,0),sheet=[brush]
+while(advanceIce(sheet,brush,true,null,ice)) {}
+const mid={x:0,y:400}
+assert.equal(ice.sample(mid),0)
+ice.commit()
+assert.deepEqual(reduction(ice.sample(mid)),{drag:.21,curl:.74})
+assert.ok(ice.sample({...mid,x:24})>0 && ice.sample({...mid,x:24})<1)
+assert.equal(ice.sample({...mid,x:40}),0)
+const run=team=>{
+  const rock=deliver(team,0,.62,1),board=[rock]
+  while(advanceIce(board,rock,false,null,ice)) {}
+  return [rock.x,rock.y]
+}
+const inherited=run(1)
+assert.deepEqual(run(0),inherited)
+ice.reset()
+assert.equal(ice.lanes.length,0)
+assert.equal(ice.sample(mid),0)
+const clean=run(1)
+assert.ok(inherited[1]<clean[1] && Math.abs(inherited[0])<Math.abs(clean[0]))
+console.log('T13 lane inheritance and reset',inherited,clean)

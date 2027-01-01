@@ -1,8 +1,9 @@
+import {analyzeEnd} from './scoring.js'
 import {tee,hack,hog,house,traceDraw,stone} from './physics.js'
 
 const sheet=document.querySelector('#sheet'),zoom=document.querySelector('#zoom')
 const ice=document.createElement('canvas')
-const colors=['#fa3048','#ffca13']
+const colors=['#E85C65','#EBC34B']
 let particles=[],tracks=[],seed=6
 function random() {
   seed=(seed*16807)%2147483647
@@ -38,13 +39,13 @@ function gradient(c,x,y,u,v,...stops) {
 function drawPolarNight() {
   const c=surface(document.querySelector('#landscape'),innerWidth,innerHeight)
   const w=innerWidth,h=innerHeight
-  c.fillStyle=gradient(c,0,0,0,h,'#030d24','#10405d','#39849b','#06172c')
+  c.fillStyle=gradient(c,0,0,0,h,'#081525','#10405d','#39849b','#06172c')
   c.fillRect(0,0,w,h)
   for(let x=0;x<w;x+=2) {
     const wave=Math.sin(x/w*8+1)+.25*Math.sin(x/w*19)
     const y=h*(.36-.15*wave)
-    c.globalAlpha=.12+random()*.1
-    c.fillStyle=gradient(c,x,y,x+85,y-h*.34,'#0ce8b800','#29fcb4','#22d1ff55','#00000000')
+    c.globalAlpha=.15+random()*.1
+    c.fillStyle=gradient(c,x,y,x+85,y-h*.34,'#0ce8b800','#4FE3C1','#9278E8','#00000000')
     c.beginPath()
     c.moveTo(x,y)
     c.lineTo(x+2,y)
@@ -95,10 +96,10 @@ function drawPolarNight() {
 
 function paintPebbledSheet() {
   const c=surface(ice,360,820)
-  c.fillStyle=gradient(c,0,0,360,0,'#aacfe3','#e2f6ff','#f8fdff','#def3ff','#aacfe3')
+  c.fillStyle=gradient(c,0,0,360,0,'#c6dfea','#E5F2F7','#f8fdff','#def3ff','#c6dfea')
   c.fillRect(0,0,360,820)
   c.translate(180,0)
-  for(const [r,color] of [[house,'#1761c6'],[76,'#f8ffff'],[48,'#ed344c'],[19,'#fff'],[5,'#255b99']])
+  for(const [r,color] of [[house,'#174780'],[76,'#f8ffff'],[48,'#E85C65'],[19,'#fff'],[5,'#255b99']])
     disk(c,0,tee,r,color)
   for(const y of [tee,tee-house,710]) line(c,-180,y,180,y,'#24487199',1.5)
   for(const y of [hog,658]) line(c,-180,y,180,y,'#cc3650',6)
@@ -108,18 +109,10 @@ function paintPebbledSheet() {
     for(let j=0;j<3;j++) line(c,sign*(132+j*11),339,sign*(139+j*11),326,'#ce4056',5)
     line(c,sign*14,783,sign*43,783,'#294863',10)
     line(c,sign*14,781,sign*43,781,'#65829a',4)
-    c.save()
-    c.translate(138*sign,505)
-    c.rotate(sign*Math.PI/2)
-    c.font='italic 900 24px Arial'
-    c.fillStyle='#447da447'
-    c.textAlign='center'
-    c.fillText('F R O S T L I N E',0,8)
-    c.restore()
   }
   for(let i=0;i<41000;i++) {
     const x=random()*360-180,y=random()*820
-    c.fillStyle=i%2?'#ffffff58':'#32648415'
+    c.fillStyle=i%2?'#ffffff09':'#32648408'
     c.fillRect(x,y,random()*1.6,random()*1.6)
     if(i<1300) line(c,x,y,x+random()*46-23,y+random()*120,'#ffffff44',random()*.8)
   }
@@ -131,14 +124,16 @@ export function resizeRink() {
   surface(sheet,360,820)
   surface(zoom,254,254)
 }
-function drawGraniteStone(c,s,scale=1) {
+function drawGraniteStone(c,s,scale=1,current=false) {
   c.save()
   c.translate(s.x,s.y)
   c.scale(scale,scale)
-  c.shadowColor='#04213588'
-  c.shadowBlur=5
+  c.shadowColor='#04213540'
+  c.shadowBlur=4
+  c.shadowOffsetY=2
   disk(c,1,3,12,'#243045')
-  c.shadowBlur=0
+  c.shadowColor='transparent'
+  if(current) ring(c,'white',14,2/scale)
   disk(c,0,1,12,gradient(c,-12,0,12,0,'#223447','#c9d2d8','#57677a','#1a2435'))
   disk(c,0,-1,11.7,gradient(c,0,-12,0,10,'#fff','#8c9aaa','#485464'))
   disk(c,0,-1,10,'#263449')
@@ -151,6 +146,13 @@ function drawGraniteStone(c,s,scale=1) {
   line(c,-5,-1,5,-1,color,4)
   line(c,-5,-2,4,-2,'#ffffffbb',1.2)
   c.restore()
+}
+function ring(c,color,r,width) {
+  c.beginPath()
+  c.arc(0,0,r,0,2*Math.PI)
+  c.lineWidth=width
+  c.strokeStyle=color
+  c.stroke()
 }
 function drawShotGuide(c,g) {
   const path=traceDraw(g.angle,g.charging?g.power:.76,g.spin)
@@ -195,7 +197,27 @@ function sweepEffects(c,g,time) {
   if(g.brushing) {
     c.save()
     c.translate(s.x+x,s.y-27)
-    c.rotate(.24)
+    c.scale(s.x>0?-1:1,1)
+    const stride=Math.sin(time*.018)*7
+    const jacket=colors[g.team]
+    c.lineCap='round'
+    for(const side of [-1,1]) {
+      const foot=66+side*stride
+      line(c,60,-20,foot,-18+side*13,'#152942',9)
+      line(c,foot,-21+side*13,foot,-14+side*13,'#071829',7)
+    }
+    disk(c,53,-21,15,'#142b42')
+    disk(c,52,-22,13,jacket)
+    for(const side of [-1,1]) {
+      const grip=31+side*10
+      line(c,52,-22+side*11,grip,-grip*.45,'#17263b',10)
+      line(c,52,-22+side*11,grip,-grip*.45,jacket,7)
+      disk(c,grip,-grip*.45,5,'#102133')
+    }
+    disk(c,47,-23,10,'#142b42')
+    disk(c,46,-24,8,'white')
+    line(c,44,-30,44,-18,jacket,3)
+    c.rotate(.50)
     line(c,0,0,42,-55,'#182f47',5)
     line(c,0,0,42,-55,'#7da2ae',2)
     c.fillStyle='#102c42'
@@ -222,13 +244,20 @@ export function renderMatch(g,time) {
     c.stroke()
     c.globalAlpha=1
   }
-  for(const s of g.stones) drawGraniteStone(c,s)
-  if(['title','aim','plan'].includes(g.phase)) drawGraniteStone(c,stone(g.team),1.3)
+  for(const s of g.stones) drawGraniteStone(c,s,1,s===g.active&&g.phase==="slide")
+  if(['title','aim','plan'].includes(g.phase)) drawGraniteStone(c,stone(g.team),1.3,true)
   c.restore()
   const z=zoom.getContext('2d')
   z.save()
   z.drawImage(ice,53*3,(tee-127)*3,762,762,0,0,254,254)
   z.translate(127,127-tee)
   for(const s of g.stones) drawGraniteStone(z,s)
+  if(g.phase!=='slide') for(const s of analyzeEnd(g.stones).scoring) {
+    z.save()
+    z.translate(s.x,s.y)
+    ring(z,'#805206',15,4)
+    ring(z,'#ffdf66',15,2.5)
+    z.restore()
+  }
   z.restore()
 }

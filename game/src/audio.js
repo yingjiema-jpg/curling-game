@@ -1,8 +1,17 @@
 let context,master,rumble,brush,noise
 export let muted=false
 export function enableSound() {
-  if(context) return context.resume()
-  context=new AudioContext()
+  try {
+    const Audio=window.AudioContext || window.webkitAudioContext
+    if(!Audio) return
+    if(!context) initialize(Audio)
+    context.resume()?.catch(()=>{})
+  } catch {
+    context=master=null
+  }
+}
+function initialize(Audio) {
+  context=new Audio()
   master=context.createGain()
   master.connect(context.destination)
   master.gain.value=muted?0:.5

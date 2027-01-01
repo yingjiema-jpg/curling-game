@@ -13,17 +13,19 @@ function chooseTarget(stones,team,shot) {
   return {type:'Draw',x:0,y:tee}
 }
 
-export function planDelivery(stones,team,shot,level) {
+export function planDelivery(stones,team,shot,level,ice) {
   const target=chooseTarget(stones,team,shot)
   const sweep=Math.random()<.48
   let best
   for(const spin of [-1,1]) for(const offset of [0,26,-26,52,-52]) {
     const x=target.x+offset,y=target.y
     const range=Math.hypot(x,hack-y)
-    const power=target.type==='Takeout'?.98:powerForRange(range*(sweep?.84:1))
+    let power=target.type==='Takeout'?.98:powerForRange(range*(sweep?.84:1))
     let angle=Math.atan2(x,hack-y),path
     for(let i=0;i<3;i++) {
-      path=traceDraw(angle,power,spin,sweep)
+      path=traceDraw(angle,power,spin,sweep,ice)
+      if(ice && target.type!=='Takeout')
+        power=clamp(powerForRange((hack-tee)*(.32+.895*power)**2*range/Math.hypot(path.at(-1).x,hack-path.at(-1).y)),0,1)
       const aim=path.find(p=>p.y<=y) || path.at(-1)
       angle+=(x-aim.x)/(hack-y)
     }

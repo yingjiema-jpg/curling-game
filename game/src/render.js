@@ -117,11 +117,25 @@ function paintPebbledSheet() {
     if(i<1300) line(c,x,y,x+random()*46-23,y+random()*120,'#ffffff44',random()*.8)
   }
 }
+export const horizontal=()=>matchMedia('(min-aspect-ratio: 6/5)').matches && document.body.dataset.phase!=='title'
+// Keep the house circular and stretch only the approach.
+let stretch=1
+const project=y=>y<=300?y:300+(y-300)*stretch
+export function iceY(u){
+  const d=(1-u)*project(820)
+  return d<=300?d:300+(d-300)/stretch
+}
 export function resizeRink() {
   seed=6
   drawPolarNight()
   paintPebbledSheet()
-  surface(sheet,360,820)
+  if(horizontal()){
+    stretch=(360*sheet.clientWidth/sheet.clientHeight-300)/520
+    surface(sheet,project(820),360)
+  } else {
+    stretch=1
+    surface(sheet,360,820)
+  }
   surface(zoom,254,254)
 }
 function drawGraniteStone(c,s,scale=1,current=false) {
@@ -155,28 +169,28 @@ function ring(c,color,r,width) {
   c.stroke()
 }
 function drawShotGuide(c,g) {
-  const path=traceDraw(g.angle,g.charging?g.power:.76,g.spin)
+  const path=traceDraw(g.angle,g.charging||g.active?g.power:.76,g.spin)
   const end=path.at(-1)
   c.beginPath()
-  for(const p of path) c.lineTo(p.x,p.y)
+  for(const p of path) c.lineTo(p.x,project(p.y))
   c.strokeStyle='#093764c9'
   c.lineWidth=2.8
   c.setLineDash([6,7])
   c.stroke()
   c.setLineDash([])
-  disk(c,end.x,end.y,12,'#0c395554')
+  disk(c,end.x,project(end.y),12,'#0c395554')
   c.strokeStyle='#073955'
   c.lineWidth=2
   c.stroke()
-  disk(c,end.x,end.y,3,'white')
+  disk(c,end.x,project(end.y),3,'white')
   for(let j=0;j<3;j++) {
     const p=path[2+j]
     if(!p) continue
-    for(const d of [-1,1]) line(c,p.x,p.y,p.x+d*7,p.y+6,'#0d4968',3)
+    for(const d of [-1,1]) line(c,p.x,project(p.y),p.x+d*7,project(p.y)+6,'#0d4968',3)
   }
 }
 function sweepEffects(c,g,time) {
-  const s=g.active,x=Math.sin(time*.043)*17
+  const s=g.active && {...g.active,y:project(g.active.y)},x=Math.sin(time*.043)*17
   if(g.brushing) {
     tracks.push({x:s.x+x,y:s.y-27,time})
     for(let i=0;i<4;i++) particles.push({x:s.x+x,y:s.y-28,v:Math.random()-.5,time})
@@ -230,9 +244,25 @@ function sweepEffects(c,g,time) {
 export function renderMatch(g,time) {
   const c=sheet.getContext('2d')
   c.save()
-  c.drawImage(ice,0,0,360,820)
+  if(horizontal()){
+    c.translate(project(820),0)
+    c.rotate(Math.PI/2)
+  }
+  c.drawImage(ice,0,0,1080,900,0,0,360,300)
+  c.drawImage(ice,0,900,1080,1560,0,300,360,520*stretch)
   c.translate(180,0)
-  if(g.phase==='aim'||g.phase==='title') drawShotGuide(c,g)
+  drawLanes(c,g)
+  if(['aim','title','slide','settled'].includes(g.phase)) drawShotGuide(c,g)
+  if(g.active && g.trail) {
+    c.beginPath()
+    for(const p of g.trail) c.lineTo(p.x,project(p.y))
+    c.strokeStyle='#072743'
+    c.lineWidth=6
+    c.stroke()
+    c.strokeStyle=g.team?'#ffd12e':'#ff334c'
+    c.lineWidth=3.5
+    c.stroke()
+  }
   sweepEffects(c,g,time)
   if(g.phase==="slide" && g.active.y>hack-95 && !g.active.hit) {
     const travel=hack-g.active.y
@@ -240,12 +270,12 @@ export function renderMatch(g,time) {
     c.lineWidth=3
     c.strokeStyle=colors[g.team]
     c.beginPath()
-    c.arc(0,hack,13+travel*.26,0,Math.PI*2)
+    c.arc(0,project(hack),13+travel*.26,0,Math.PI*2)
     c.stroke()
     c.globalAlpha=1
   }
-  for(const s of g.stones) drawGraniteStone(c,s,1,s===g.active&&g.phase==="slide")
-  if(['title','aim','plan'].includes(g.phase)) drawGraniteStone(c,stone(g.team),1.3,true)
+  for(const s of g.stones) drawGraniteStone(c,{...s,y:project(s.y)},1,s===g.active&&g.phase==="slide")
+  if(['title','aim','plan'].includes(g.phase)) drawGraniteStone(c,stone(g.team,0,project(hack)),1.3,true)
   c.restore()
   const z=zoom.getContext('2d')
   z.save()
@@ -260,4 +290,29 @@ export function renderMatch(g,time) {
     z.restore()
   }
   z.restore()
+}
+
+function drawLanes(c,g) {
+  c.save()
+  c.lineCap=c.lineJoin='round'
+  for(const lane of g.ice.lanes){
+    c.beginPath()
+    for(const p of lane) c.lineTo(p.x,project(p.y))
+    const alpha=lane.owner===g.active?1:.48
+    for(const [width,color] of [[60,'#007eb547'],[52,'#00bada55'],[42,'#00efd966'],[29,'#88fff4a8'],[16,'#ffffffaa']]){
+      c.globalAlpha=alpha
+      c.lineWidth=width
+      c.strokeStyle=color
+      c.stroke()
+    }
+    c.globalAlpha=alpha
+    for(const offset of [-23,23]){
+      c.beginPath()
+      for(const p of lane) c.lineTo(p.x+offset,project(p.y))
+      c.strokeStyle='white'
+      c.lineWidth=1.8
+      c.stroke()
+    }
+  }
+  c.restore()
 }
